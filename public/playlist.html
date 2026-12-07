@@ -104,10 +104,16 @@
   .confetti { position: fixed; width: 8px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 2;
     box-shadow: 0 0 6px currentColor; animation: vole 1s ease-out forwards; }
   @keyframes vole { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+  .btn-classement { position: absolute; top: 12px; right: 12px; z-index: 3; padding: .45rem .8rem; border: 2px solid var(--jaune);
+    border-radius: 999px; background: #0008; color: var(--jaune); font-size: .75rem; font-weight: 800; text-decoration: none;
+    text-shadow: 0 0 8px var(--jaune); box-shadow: 0 0 10px #fff01f66; }
+  @media (max-width: 600px) { body { padding-top: 60px; } } /* téléphone : le bouton ne chevauche pas le titre */
+  .btn-classement:hover, .btn-classement:focus-visible { background: var(--jaune); color: #07000f; text-shadow: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<a class="btn-classement" href="/classement.html">🏆 Classement</a>
 <main>
   <h1>Playlist</h1>
   <a class="retour" href="/">← compte à rebours</a>
@@ -136,6 +142,7 @@
 
 <script src="/__/firebase/10.14.1/firebase-app-compat.js"></script>
 <script src="/__/firebase/10.14.1/firebase-database-compat.js"></script>
+<script src="/__/firebase/10.14.1/firebase-auth-compat.js"></script>
 <script src="/__/firebase/init.js"></script>
 <script>
   // éléments explicites : l'accès global par id casse si un script définit une variable du même nom
@@ -403,5 +410,6 @@
       .catch(() => { erreur.textContent = 'Oups, envoi refusé.'; });
   };
 </script>
+<script src="/jeu.js?v=3"></script>
 </body>
 </html>

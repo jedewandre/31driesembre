@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement · 31 Driesembre</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --rose:#ff2bd6; --vert:#39ff14; --cyan:#00f0ff; --jaune:#fff01f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; background: #07000f; color: #fff; font-family: Orbitron, sans-serif; padding: 24px 16px; }
+  body::before, body::after { content: ""; position: fixed; width: 60vmax; height: 60vmax; border-radius: 50%;
+    filter: blur(90px); opacity: .25; z-index: -1; animation: flotte 12s ease-in-out infinite alternate; }
+  body::before { background: var(--rose); top: -20vmax; left: -20vmax; }
+  body::after  { background: var(--cyan); bottom: -20vmax; right: -20vmax; animation-delay: -6s; }
+  @keyframes flotte { to { transform: translate(15vmax, 10vmax) scale(1.2); } }
+  main { max-width: 520px; margin: auto; text-align: center; }
+  h1 { font-family: Monoton, cursive; font-weight: 400; font-size: clamp(2rem, 9vw, 3.5rem); color: var(--jaune);
+    text-shadow: 0 0 8px var(--jaune), 0 0 30px var(--jaune); }
+  a { color: var(--cyan); }
+  .retour { display: inline-block; margin: .5em 0 1em; }
+  .regle { color: #bbb; font-size: .8rem; line-height: 1.5; margin-bottom: 1.5rem; }
+  .regle b { color: var(--jaune); }
+  ol { list-style: none; padding: 1rem; display: grid; gap: .4rem; border: 2px solid var(--rose); border-radius: 20px;
+    background: linear-gradient(160deg, #1d0033cc, #07000fcc); box-shadow: 0 0 20px var(--rose), inset 0 0 20px #ff2bd633; }
+  li { display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; gap: .6rem; padding: .6rem .8rem;
+    border-radius: 12px; background: #ffffff0d; text-align: left; }
+  li span:first-child { text-align: center; font-weight: 800; }
+  li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li span:last-child { color: var(--vert); font-variant-numeric: tabular-nums; text-shadow: 0 0 8px var(--vert); }
+  li.or { background: linear-gradient(90deg, #ffd70040, #ffffff0d); font-size: 1.15rem; padding: .8rem; box-shadow: 0 0 15px #ffd70055; }
+  li.or span:nth-child(2)::after { content: " 👑"; }
+  li.argent { background: linear-gradient(90deg, #c0c0c033, #ffffff0d); }
+  li.bronze { background: linear-gradient(90deg, #cd7f3233, #ffffff0d); }
+  li.moi { outline: 2px solid var(--cyan); box-shadow: 0 0 12px #00f0ff88; }
+  li.vide { display: block; text-align: center; background: none; color: #888; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Classement</h1>
+  <a class="retour" href="/">← compte à rebours</a>
+  <p class="regle">🥃👑 Le n°1 à minuit gagne un shot et devient <b>roi ou reine</b> de la soirée.<br>On s'adressera à lui ou à elle par <b>« Votre Majesté »</b>.</p>
+  <ol id="liste" aria-live="polite"><li class="vide">Chargement…</li></ol>
+</main>
+<script src="/__/firebase/10.14.1/firebase-app-compat.js"></script>
+<script src="/__/firebase/10.14.1/firebase-database-compat.js"></script>
+<script src="/__/firebase/10.14.1/firebase-auth-compat.js"></script>
+<script src="/__/firebase/init.js"></script>
+<script>
+  // Lecture seule : même liste que le classement du jeu (jeu.js), en plus long. Ta ligne est surlignée si tu as déjà joué sur cet appareil.
+  let uid = null, entrees = [];
+  const liste = document.getElementById('liste');
+  function rendu() {
+    liste.replaceChildren();
+    entrees.forEach((e, i) => {
+      const li = document.createElement('li');
+      li.className = ['or', 'argent', 'bronze'][i] || '';
+      if (e.id === uid) li.classList.add('moi');
+      for (const txt of [['🥇', '🥈', '🥉'][i] || i + 1, e.nom, e.score.toFixed(1) + ' s']) {
+        const sp = document.createElement('span'); sp.textContent = txt; li.append(sp);
+      }
+      liste.append(li);
+    });
+    if (!entrees.length) liste.innerHTML = '<li class="vide">Personne n’a encore joué… 👀</li>';
+  }
+  firebase.auth().onAuthStateChanged(u => { uid = u?.uid; rendu(); });
+  firebase.database().ref('jeu').orderByChild('score').limitToLast(50).on('value', s => {
+    entrees = []; s.forEach(e => { entrees.unshift({ id: e.key, ...e.val() }); }); rendu();
+  });
+</script>
+</body>
+</html>

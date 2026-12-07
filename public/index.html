@@ -101,10 +101,15 @@
     main { min-height: calc(100svh - 146px); display: flex; flex-direction: column; }
     .compteur, .bravo { margin: auto 0; }
   }
+  .btn-classement { position: absolute; top: 12px; right: 12px; z-index: 3; padding: .45rem .8rem; border: 2px solid var(--jaune);
+    border-radius: 999px; background: #0008; color: var(--jaune); font-size: .75rem; font-weight: 800; text-decoration: none;
+    text-shadow: 0 0 8px var(--jaune); box-shadow: 0 0 10px #fff01f66; }
+  .btn-classement:hover, .btn-classement:focus-visible { background: var(--jaune); color: #07000f; text-shadow: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
 <body>
+<a class="btn-classement" href="/classement.html">🏆 Classement</a>
   <div class="disco" aria-hidden="true"></div>
   <button class="boule" id="boule" aria-pressed="false" aria-label="Allumer les lumières disco pour tout le monde"></button>
   <main>
