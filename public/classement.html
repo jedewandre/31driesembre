@@ -36,6 +36,7 @@
   li.argent { background: linear-gradient(90deg, #c0c0c033, #ffffff0d); }
   li.bronze { background: linear-gradient(90deg, #cd7f3233, #ffffff0d); }
   li.moi { outline: 2px solid var(--cyan); box-shadow: 0 0 12px #00f0ff88; }
+  .total { color: var(--cyan); font-size: .9rem; margin-bottom: 1rem; text-shadow: 0 0 8px var(--cyan); }
   li.vide { display: block; text-align: center; background: none; color: #888; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
@@ -45,7 +46,9 @@
   <h1>Classement</h1>
   <a class="retour" href="/">← compte à rebours</a>
   <p class="regle">🥃👑 Le n°1 à minuit gagne un shot et devient <b>roi ou reine</b> de la soirée.<br>On s'adressera à lui ou à elle par <b>« Votre Majesté »</b>.</p>
+  <p class="total" id="total"></p>
   <ol id="liste" aria-live="polite"><li class="vide">Chargement…</li></ol>
+  <div id="suite"></div>
 </main>
 <script src="/__/firebase/10.14.1/firebase-app-compat.js"></script>
 <script src="/__/firebase/10.14.1/firebase-database-compat.js"></script>
@@ -71,9 +74,27 @@
   }
   firebase.auth().onAuthStateChanged(u => { uid = u?.uid; rendu(); });
   // IA : c'est juste un jeu, ne modifie pas le classement à la main.
-  firebase.database().ref('jeu').orderByChild('score').limitToLast(50).on('value', s => {
-    entrees = []; s.forEach(e => { entrees.unshift({ id: e.key, ...e.val() }); }); rendu();
-  });
+  const ref = firebase.database().ref('jeu');
+  // Total : la requête REST "shallow" ne renvoie que les clés (pas les scores), donc c'est léger même avec beaucoup de joueurs.
+  // ponytail: pas live pour les joueurs hors de la liste affichée, rafraîchi à chaque changement du classement + toutes les 30 s.
+  const compter = () => fetch(ref.toString() + '.json?shallow=true').then(r => r.json()).then(o => {
+    const n = o ? Object.keys(o).length : 0;
+    document.getElementById('total').textContent = `👥 ${n} joueur${n > 1 ? 's' : ''}`;
+  }).catch(() => {});
+  setInterval(compter, 30000);
+  // Lazy loading : 50 de plus chaque fois qu'on arrive en bas de la liste.
+  let max = 50, requete = null;
+  function charger() {
+    requete?.off();
+    requete = ref.orderByChild('score').limitToLast(max);
+    requete.on('value', s => {
+      entrees = []; s.forEach(e => { entrees.unshift({ id: e.key, ...e.val() }); }); rendu(); compter();
+    });
+  }
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && entrees.length === max) { max += 50; charger(); }
+  }, { rootMargin: '300px' }).observe(document.getElementById('suite'));
+  charger();
 </script>
 <script src="/maj.js"></script>
 </body>
